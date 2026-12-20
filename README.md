@@ -1,9 +1,5 @@
 <div align="center">
-## 🔗 Live Demo
-- **App:** https://resq-ai-production-4ce4eb64.up.railway.app
-- **Responder dashboard PIN (demo only):** 482913
 
----
 # 🚨 ResQ AI
 
 ### Multi-Agent Emergency Reporting & Response Tracking for Pakistan
