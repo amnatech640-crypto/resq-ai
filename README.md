@@ -1,14 +1,18 @@
-
 <div align="center">
 
 # 🚨 ResQ AI
 
 ### Multi-Agent Emergency Reporting & Response Tracking for Pakistan
 
-**PakAngel's Generative & Agentic AI Training: Cohort 12**
-**Midterm: Hackathon 1**
+![Hackathon](https://img.shields.io/badge/🏆_MIDTERM_HACKATHON_1-Cohort_12-ff3b4e?style=for-the-badge)
+![Program](https://img.shields.io/badge/PakAngel's-Generative_%26_Agentic_AI_Training-4da3ff?style=for-the-badge)
 
 </div>
+
+> [!IMPORTANT]
+> ## 🏆 PakAngel's Generative & Agentic AI Training: Cohort 12
+> ### **Midterm: Hackathon 1**
+
 
 ---
 
