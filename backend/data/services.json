@@ -1,0 +1,389 @@
+{
+ "_meta": {
+  "source": "Public facility names with approximate coordinates",
+  "verification": "approximate location",
+  "note": "Only nationally published emergency numbers (1122, 16) are listed. Hospital phone numbers are intentionally not included because they cannot be verified here; add confirmed numbers per facility before use."
+ },
+ "services": [
+  {
+   "id": "s1",
+   "name": "Rescue 1122 Gujranwala",
+   "type": "rescue",
+   "city": "Gujranwala",
+   "lat": 32.1617,
+   "lng": 74.1883,
+   "phone": "1122"
+  },
+  {
+   "id": "s2",
+   "name": "DHQ Teaching Hospital Gujranwala",
+   "type": "hospital",
+   "city": "Gujranwala",
+   "lat": 32.1658,
+   "lng": 74.1868,
+   "phone": null
+  },
+  {
+   "id": "s3",
+   "name": "Gujranwala Fire Station (Civil Lines)",
+   "type": "fire",
+   "city": "Gujranwala",
+   "lat": 32.159,
+   "lng": 74.196,
+   "phone": "16"
+  },
+  {
+   "id": "s4",
+   "name": "Gujranwala Medical College Hospital",
+   "type": "hospital",
+   "city": "Gujranwala",
+   "lat": 32.1925,
+   "lng": 74.174,
+   "phone": null
+  },
+  {
+   "id": "s5",
+   "name": "Rescue 1122 Lahore HQ",
+   "type": "rescue",
+   "city": "Lahore",
+   "lat": 31.5497,
+   "lng": 74.3436,
+   "phone": "1122"
+  },
+  {
+   "id": "s6",
+   "name": "Mayo Hospital Lahore",
+   "type": "hospital",
+   "city": "Lahore",
+   "lat": 31.5714,
+   "lng": 74.3086,
+   "phone": null
+  },
+  {
+   "id": "s7",
+   "name": "Services Hospital Lahore",
+   "type": "hospital",
+   "city": "Lahore",
+   "lat": 31.542,
+   "lng": 74.333,
+   "phone": null
+  },
+  {
+   "id": "s8",
+   "name": "Lahore Fire Brigade HQ (Qila Gujjar Singh)",
+   "type": "fire",
+   "city": "Lahore",
+   "lat": 31.556,
+   "lng": 74.331,
+   "phone": "16"
+  },
+  {
+   "id": "s9",
+   "name": "Rescue 1122 Karachi",
+   "type": "rescue",
+   "city": "Karachi",
+   "lat": 24.8607,
+   "lng": 67.0011,
+   "phone": "1122"
+  },
+  {
+   "id": "s10",
+   "name": "Jinnah Postgraduate Medical Centre",
+   "type": "hospital",
+   "city": "Karachi",
+   "lat": 24.851,
+   "lng": 67.045,
+   "phone": null
+  },
+  {
+   "id": "s11",
+   "name": "Civil Hospital Karachi",
+   "type": "hospital",
+   "city": "Karachi",
+   "lat": 24.859,
+   "lng": 67.009,
+   "phone": null
+  },
+  {
+   "id": "s12",
+   "name": "Karachi Fire Brigade (Central)",
+   "type": "fire",
+   "city": "Karachi",
+   "lat": 24.88,
+   "lng": 67.03,
+   "phone": "16"
+  },
+  {
+   "id": "s13",
+   "name": "Rescue 1122 Islamabad",
+   "type": "rescue",
+   "city": "Islamabad",
+   "lat": 33.6844,
+   "lng": 73.0479,
+   "phone": "1122"
+  },
+  {
+   "id": "s14",
+   "name": "PIMS Islamabad",
+   "type": "hospital",
+   "city": "Islamabad",
+   "lat": 33.705,
+   "lng": 73.05,
+   "phone": null
+  },
+  {
+   "id": "s15",
+   "name": "Islamabad Fire Brigade (F-6)",
+   "type": "fire",
+   "city": "Islamabad",
+   "lat": 33.729,
+   "lng": 73.079,
+   "phone": "16"
+  },
+  {
+   "id": "s16",
+   "name": "Rescue 1122 Rawalpindi",
+   "type": "rescue",
+   "city": "Rawalpindi",
+   "lat": 33.5651,
+   "lng": 73.0169,
+   "phone": "1122"
+  },
+  {
+   "id": "s17",
+   "name": "Holy Family Hospital Rawalpindi",
+   "type": "hospital",
+   "city": "Rawalpindi",
+   "lat": 33.61,
+   "lng": 73.048,
+   "phone": null
+  },
+  {
+   "id": "s18",
+   "name": "Rescue 1122 Faisalabad",
+   "type": "rescue",
+   "city": "Faisalabad",
+   "lat": 31.418,
+   "lng": 73.079,
+   "phone": "1122"
+  },
+  {
+   "id": "s19",
+   "name": "Allied Hospital Faisalabad",
+   "type": "hospital",
+   "city": "Faisalabad",
+   "lat": 31.417,
+   "lng": 73.09,
+   "phone": null
+  },
+  {
+   "id": "s20",
+   "name": "Rescue 1122 Multan",
+   "type": "rescue",
+   "city": "Multan",
+   "lat": 30.1984,
+   "lng": 71.4687,
+   "phone": "1122"
+  },
+  {
+   "id": "s21",
+   "name": "Nishtar Hospital Multan",
+   "type": "hospital",
+   "city": "Multan",
+   "lat": 30.202,
+   "lng": 71.44,
+   "phone": null
+  },
+  {
+   "id": "s22",
+   "name": "Rescue 1122 Peshawar",
+   "type": "rescue",
+   "city": "Peshawar",
+   "lat": 34.0151,
+   "lng": 71.5249,
+   "phone": "1122"
+  },
+  {
+   "id": "s23",
+   "name": "Lady Reading Hospital Peshawar",
+   "type": "hospital",
+   "city": "Peshawar",
+   "lat": 34.005,
+   "lng": 71.556,
+   "phone": null
+  },
+  {
+   "id": "s24",
+   "name": "Rescue 1122 Sialkot",
+   "type": "rescue",
+   "city": "Sialkot",
+   "lat": 32.4945,
+   "lng": 74.5229,
+   "phone": "1122"
+  },
+  {
+   "id": "s25",
+   "name": "Allama Iqbal Memorial Hospital Sialkot",
+   "type": "hospital",
+   "city": "Sialkot",
+   "lat": 32.49,
+   "lng": 74.53,
+   "phone": null
+  }
+ ],
+ "places": [
+  {
+   "names": [
+    "gujranwala",
+    "گوجرانوالہ"
+   ],
+   "lat": 32.1877,
+   "lng": 74.1945
+  },
+  {
+   "names": [
+    "lahore",
+    "لاہور"
+   ],
+   "lat": 31.5204,
+   "lng": 74.3587
+  },
+  {
+   "names": [
+    "karachi",
+    "کراچی"
+   ],
+   "lat": 24.8607,
+   "lng": 67.0011
+  },
+  {
+   "names": [
+    "islamabad",
+    "اسلام آباد"
+   ],
+   "lat": 33.6844,
+   "lng": 73.0479
+  },
+  {
+   "names": [
+    "rawalpindi",
+    "راولپنڈی"
+   ],
+   "lat": 33.5651,
+   "lng": 73.0169
+  },
+  {
+   "names": [
+    "faisalabad",
+    "فیصل آباد"
+   ],
+   "lat": 31.4504,
+   "lng": 73.135
+  },
+  {
+   "names": [
+    "multan",
+    "ملتان"
+   ],
+   "lat": 30.1575,
+   "lng": 71.5249
+  },
+  {
+   "names": [
+    "peshawar",
+    "پشاور"
+   ],
+   "lat": 34.0151,
+   "lng": 71.5249
+  },
+  {
+   "names": [
+    "sialkot",
+    "سیالکوٹ"
+   ],
+   "lat": 32.4945,
+   "lng": 74.5229
+  },
+  {
+   "names": [
+    "gt road",
+    "g.t. road",
+    "جی ٹی روڈ"
+   ],
+   "lat": 32.17,
+   "lng": 74.19
+  },
+  {
+   "names": [
+    "model town",
+    "ماڈل ٹاؤن"
+   ],
+   "lat": 31.483,
+   "lng": 74.322
+  },
+  {
+   "names": [
+    "gulberg",
+    "گلبرگ"
+   ],
+   "lat": 31.51,
+   "lng": 74.343
+  },
+  {
+   "names": [
+    "saddar",
+    "صدر"
+   ],
+   "lat": 24.856,
+   "lng": 67.029
+  },
+  {
+   "names": [
+    "clifton",
+    "کلفٹن"
+   ],
+   "lat": 24.8138,
+   "lng": 67.03
+  },
+  {
+   "names": [
+    "f-7",
+    "f7"
+   ],
+   "lat": 33.717,
+   "lng": 73.056
+  },
+  {
+   "names": [
+    "blue area",
+    "بلیو ایریا"
+   ],
+   "lat": 33.71,
+   "lng": 73.06
+  },
+  {
+   "names": [
+    "satellite town",
+    "سیٹلائٹ ٹاؤن"
+   ],
+   "lat": 32.175,
+   "lng": 74.175
+  },
+  {
+   "names": [
+    "civil lines",
+    "سول لائنز"
+   ],
+   "lat": 32.16,
+   "lng": 74.195
+  },
+  {
+   "names": [
+    "wapda town",
+    "واپڈا ٹاؤن"
+   ],
+   "lat": 32.198,
+   "lng": 74.16
+  }
+ ]
+}

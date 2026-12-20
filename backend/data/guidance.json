@@ -1,0 +1,89 @@
+{
+  "contacts": [
+    {"label": "Rescue 1122", "number": "1122", "note": "Ambulance, fire, rescue (Punjab, KP, Islamabad)"},
+    {"label": "Police", "number": "15", "note": "Emergency police"},
+    {"label": "Fire Brigade", "number": "16", "note": "Fire emergencies"},
+    {"label": "Edhi Ambulance", "number": "115", "note": "Ambulance service"},
+    {"label": "NDMA Helpline", "number": "1700", "note": "Flood and disaster information"}
+  ],
+  "guidance": {
+    "road_accident": {
+      "en": [
+        "Call 1122 immediately and share your exact location.",
+        "Move to a safe place away from traffic if you can do so safely.",
+        "Do not move injured people unless there is immediate danger such as fire.",
+        "Turn on hazard lights and keep the scene visible to other drivers.",
+        "Stay on the line and follow the dispatcher's instructions."
+      ],
+      "ur": [
+        "فوراً 1122 پر کال کریں اور اپنی درست لوکیشن بتائیں۔",
+        "اگر محفوظ ہو تو ٹریفک سے ہٹ کر محفوظ جگہ پر چلے جائیں۔",
+        "زخمیوں کو نہ ہلائیں، سوائے اس کے کہ فوری خطرہ ہو جیسے آگ۔",
+        "ہیزرڈ لائٹس آن رکھیں تاکہ دوسری گاڑیاں متوجہ ہوں۔",
+        "کال پر موجود رہیں اور آپریٹر کی ہدایات پر عمل کریں۔"
+      ]
+    },
+    "fire": {
+      "en": [
+        "Leave the building immediately and call 16 or 1122.",
+        "Stay low to avoid smoke and do not use lifts.",
+        "Do not go back inside for belongings.",
+        "If safe and trained, switch off gas and electricity at the main supply.",
+        "Keep a safe distance and let firefighters reach the site."
+      ],
+      "ur": [
+        "فوراً عمارت سے نکلیں اور 16 یا 1122 پر کال کریں۔",
+        "دھوئیں سے بچنے کے لیے نیچے جھک کر چلیں اور لفٹ استعمال نہ کریں۔",
+        "سامان لینے کے لیے واپس اندر نہ جائیں۔",
+        "اگر محفوظ ہو تو مین سپلائی سے گیس اور بجلی بند کریں۔",
+        "محفوظ فاصلہ رکھیں اور فائر فائٹرز کو راستہ دیں۔"
+      ]
+    },
+    "flood": {
+      "en": [
+        "Move to higher ground and avoid walking or driving through flood water.",
+        "Call 1122 or NDMA helpline 1700 if people are trapped.",
+        "Switch off electricity if water is entering your home and it is safe to do so.",
+        "Keep documents, phone and basic supplies together.",
+        "Follow official evacuation instructions."
+      ],
+      "ur": [
+        "اونچی جگہ پر منتقل ہوں اور سیلابی پانی میں چلنے یا گاڑی چلانے سے گریز کریں۔",
+        "اگر لوگ پھنسے ہوں تو 1122 یا این ڈی ایم اے 1700 پر کال کریں۔",
+        "اگر گھر میں پانی آ رہا ہو اور محفوظ ہو تو بجلی بند کر دیں۔",
+        "دستاویزات، فون اور ضروری سامان ایک جگہ رکھیں۔",
+        "سرکاری انخلا کی ہدایات پر عمل کریں۔"
+      ]
+    },
+    "medical": {
+      "en": [
+        "Call 1122 right away and describe the person's condition clearly.",
+        "Stay with the person and keep them calm and comfortable.",
+        "Do not give food, drink or medicine unless a professional advises it.",
+        "Prepare to share age, known conditions and medicines with responders.",
+        "Unlock the door and send someone to guide the ambulance."
+      ],
+      "ur": [
+        "فوراً 1122 پر کال کریں اور مریض کی حالت واضح بتائیں۔",
+        "مریض کے ساتھ رہیں اور اسے پرسکون رکھیں۔",
+        "کسی ماہر کے مشورے کے بغیر کھانا، پانی یا دوا نہ دیں۔",
+        "عمر، موجودہ بیماریاں اور ادویات کی معلومات تیار رکھیں۔",
+        "دروازہ کھلا رکھیں اور ایمبولینس کو راستہ دکھانے کے لیے کسی کو بھیجیں۔"
+      ]
+    },
+    "other": {
+      "en": [
+        "If anyone is in danger, call 1122 or 15 immediately.",
+        "Move to a safe place and keep others away from the hazard.",
+        "Share your exact location and what you can see.",
+        "Follow instructions from emergency professionals."
+      ],
+      "ur": [
+        "اگر کسی کی جان خطرے میں ہو تو فوراً 1122 یا 15 پر کال کریں۔",
+        "محفوظ جگہ پر جائیں اور دوسروں کو خطرے سے دور رکھیں۔",
+        "اپنی درست لوکیشن اور جو کچھ دیکھ رہے ہیں وہ بتائیں۔",
+        "ہنگامی ماہرین کی ہدایات پر عمل کریں۔"
+      ]
+    }
+  }
+}
