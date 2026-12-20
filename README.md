@@ -4,122 +4,148 @@
 
 ### Multi-Agent Emergency Reporting & Response Tracking for Pakistan
 
-![Hackathon](https://img.shields.io/badge/🏆_MIDTERM_HACKATHON_1-Cohort_12-ff3b4e?style=for-the-badge)
-![Program](https://img.shields.io/badge/PakAngel's-Generative_%26_Agentic_AI_Training-4da3ff?style=for-the-badge)
+<br/>
+
+# **PakAngel's Generative & Agentic AI Training — Cohort 12**
+
+# **Midterm — Hackathon 1**
+
+<br/>
+
+**React · TypeScript · FastAPI · SQLite · Groq (Llama 3.3) · Installable PWA · Docker**
+
+**[The Problem](#-the-problem) · [Features](#-features) · [Agents](#-agentic-architecture) · [Run it](#-run-locally) · [Deploy](#-deploy-so-people-can-install-it) · [Team](#-team)**
 
 </div>
-
-> [!IMPORTANT]
-> ## 🏆 PakAngel's Generative & Agentic AI Training: Cohort 12
-> ### **Midterm: Hackathon 1**
-
 
 ---
 
 ## 👥 Team
 
-| Name | Role |
-|---|---|
-| **Amna** | Team Lead |
-| Hasseb Ahmad Mehdi | Team Member |
-| Malaika Shafiq | Team Member |
-| Saira Shafiq | Team Member |
-| Tayyaba Akbar | Team Member |
+<div align="center">
+
+| | Name | Role |
+|:-:|:--|:--|
+| 👑 | **Amna** | **Team Lead** |
+| 🧑‍💻 | Hasseb Ahmad | Team Member |
+| 🧑‍💻 | Mehdi | Team Member |
+| 👩‍💻 | Malaika Shafiq | Team Member |
+| 👩‍💻 | Saira Shafiq | Team Member |
+| 👩‍💻 | Tayyaba Akbar | Team Member |
+
+</div>
 
 ---
 
-## ❗ Problem
+## ❗ The Problem
 
-In an emergency, people in Pakistan often do not know which service to call, cannot describe their location
-clearly, and have no idea whether help has been assigned or is on the way. Reports arrive as unstructured text or
-voice, in Urdu, English or Roman Urdu, and reviewers must sort them by hand.
+When an emergency happens in Pakistan, people often:
+
+- 😰 don't know **which service** to call (1122, 16, 15, 115?)
+- 📍 can't describe **where** they are
+- ❓ have **no idea if help is coming**, or who is coming
+- 🗣️ report in **Urdu, English or Roman Urdu**, as unstructured text or voice
+
+Reviewers then sort every message by hand, and the person who asked for help is left waiting in the dark.
 
 ## 💡 Our Solution
 
-ResQ AI turns a free-form emergency message into a structured, prioritised incident and then lets the reporter
-**see who is responding**. It is an installable mobile app (PWA) backed by a team of five cooperating AI agents and a
-human-in-the-loop responder console.
+**ResQ AI** turns a free-form emergency message into a **structured, prioritised incident**, and then lets the
+reporter **see exactly who is responding**. It is an **installable mobile app** powered by a team of cooperating AI
+agents, with a **human reviewer** always in the loop.
+
+> 🗣️ *"Bus aur truck ki tekkar G.T. Road Gujranwala par, kai log zakhmi hain"*
+> ⬇️
+> 🚑 **Road accident · Critical · Gujranwala** → nearest rescue & hospital → safety steps → **live tracking link**
 
 ---
 
 ## ✨ Features
 
-**For the public**
-- Report by **text or voice**, in **Urdu, English or Roman Urdu**, with GPS or a typed location
-- Instant **safety guidance** in English and Urdu (what to do while waiting)
-- **Live tracking page**: status steps, assigned service, responder name, ETA, map and update timeline
-- **"My reports"** list on the device, with a private tracking link for each report
-- **Installable app** (Android, iPhone, desktop). Works offline with emergency numbers (1122, 15, 16, 115)
+### 📱 For the public
 
-**For responders / reviewers** (PIN login)
-- Command center: live map, filters, search, analytics, KPIs
-- AI suggests category and priority; a **human reviewer confirms**
-- Assign a service, officer name and ETA; update status (Dispatched → On the way → On scene → Resolved)
-- Audit log of every change; reporter phone number visible only to reviewers
+| | |
+|:--|:--|
+| 🎙️ **Text or voice** | Report in Urdu, English or Roman Urdu, with GPS or a typed location |
+| 🛟 **Safety guidance** | Bilingual "what to do while you wait" steps for every incident type |
+| 🔎 **Live tracking page** | Status steps, **assigned service, responder name, ETA**, map and update timeline |
+| 🗂️ **My reports** | Every report saved on the device with its own private tracking link |
+| 📲 **Installable app** | Android, iPhone and desktop. Works offline with emergency numbers |
+
+### 🖥️ For responders and reviewers
+
+| | |
+|:--|:--|
+| 🔐 **PIN-protected command center** | Live map, filters, search, analytics and KPIs |
+| 🧠 **AI suggests, humans decide** | Category and priority are suggested, a reviewer confirms |
+| 🚒 **Assign responder** | Pick a service, add the officer's name and ETA |
+| 🔄 **Status workflow** | New → Under Review → Dispatched → On the way → On scene → Resolved |
+| 📜 **Audit log** | Every change recorded. Reporter phone number visible to reviewers only |
 
 ---
 
 ## 🤖 Agentic Architecture
 
-An **Orchestrator** coordinates five specialised agents. Independent agents run in parallel, dependent ones run in
-order, every step is traced, and any agent failure is handled without crashing the report.
+An **Orchestrator** coordinates the agents: independent ones run **in parallel**, dependent ones run **in order**,
+every step is **traced and timed**, and a failing agent never crashes the report.
 
-```
-                    ┌──────────────────────┐
-   Report (text /   │     ORCHESTRATOR     │   per-agent trace, timing,
-   voice, Urdu/EN)─▶│  parallel + ordered  │   failure handling, validation
-                    └──────────┬───────────┘
-        ┌──────────────────────┼───────────────────────┐
-        ▼ (parallel)           ▼                       ▼
- ┌──────────────┐     ┌──────────────┐        ┌────────────────┐
- │  Incident    │     │   Location   │        │ Safety Guidance│
- │  Detection   │     │    Agent     │        │     Agent      │
- └──────┬───────┘     └──────┬───────┘        └────────────────┘
-        ▼                    ▼
- ┌──────────────┐     ┌──────────────┐   ┌──────────────┐
- │   Priority   │     │   Service    │──▶│    Route     │
- │  Assessment  │     │   Lookup     │   │ (OSRM) Agent │
- └──────────────┘     └──────────────┘   └──────────────┘
-                               │
-                               ▼
-              Saved incident  ──▶  Human reviewer  ──▶  Reporter tracking page
+```mermaid
+flowchart LR
+    R([📝 Report<br/>text or voice<br/>Urdu / English]) --> O{{🧭 Orchestrator}}
+    O --> D[🔍 Incident<br/>Detection]
+    O --> L[📍 Location<br/>Agent]
+    D --> P[⚖️ Priority<br/>Assessment]
+    L --> S[🏥 Service<br/>Lookup]
+    S --> RT[🛣️ Route<br/>OSRM]
+    D --> G[🛟 Safety<br/>Guidance]
+    P --> I[(💾 Incident)]
+    RT --> I
+    G --> I
+    I --> H[👤 Human reviewer<br/>assigns responder]
+    H --> T([📲 Reporter's live<br/>tracking page])
+
+    style O fill:#ff3b4e,color:#fff,stroke:none
+    style H fill:#2ee6a6,color:#05070d,stroke:none
+    style T fill:#4da3ff,color:#05070d,stroke:none
 ```
 
 | Agent | What it does |
-|---|---|
-| **Incident Detection** | Classifies road accident / fire / flood / medical, summarises in English and Urdu, lists missing details |
-| **Priority Assessment** | Critical / High / Medium / Low / Unverified with indicators and flags |
-| **Location** | GPS, place gazetteer, or OpenStreetMap Nominatim lookup |
-| **Service Lookup** | Finds the nearest rescue, hospital and fire services |
-| **Route** | Candidate route via OSRM (straight-line fallback if unreachable) |
-| **Safety Guidance** | Reviewed, bilingual do-and-don't steps per incident type |
+|:--|:--|
+| 🔍 **Incident Detection** | Classifies road accident / fire / flood / medical, summarises in English and Urdu, lists what is missing |
+| ⚖️ **Priority Assessment** | Critical, High, Medium, Low or Unverified, with indicators and warning flags |
+| 📍 **Location** | GPS, built-in place list, or OpenStreetMap Nominatim lookup |
+| 🏥 **Service Lookup** | Finds the nearest rescue, hospital and fire services |
+| 🛣️ **Route** | Candidate route through OSRM, with a straight-line fallback |
+| 🛟 **Safety Guidance** | Reviewed bilingual do-and-don't steps for each incident type |
 
-**AI engine:** Groq (Llama 3.3 70B) for understanding and Whisper for voice. If no API key is set, a deterministic
-rule-based engine (with Roman Urdu keywords) runs, so the app still works.
+**AI engine:** Groq (Llama 3.3 70B) for understanding and Whisper for voice. With no API key, a deterministic
+rule-based engine (including Roman Urdu keywords) takes over, so the app **always works**.
 
 ---
 
 ## 🛡️ Responsible AI
 
-- **Human in the loop:** AI output is a decision-support indicator only. A person confirms priority and assigns help.
-- **Honest by design:** the app clearly states it does **not** call emergency services by itself.
-- **Unverified is labelled** as unverified; low-confidence or location-less reports are flagged.
-- **No invented data:** no fake phone numbers or sample incidents. Only the national numbers 1122, 15, 16, 115, 1700 are shown.
-- **Routes are never presented as guaranteed safe.**
-- **Privacy:** dashboard behind a PIN, private tracking tokens, rate limiting, reporter phone visible to reviewers only.
+| | |
+|:--|:--|
+| 👤 **Human in the loop** | AI output is decision support only. A person confirms priority and assigns help |
+| 🙋 **Honest by design** | The app tells users it does **not** call emergency services by itself |
+| ⚠️ **Unverified stays unverified** | Low-confidence or location-less reports are flagged |
+| 🚫 **No invented data** | No fake phone numbers or sample incidents. Only 1122, 15, 16, 115, 1700 are shown |
+| 🛣️ **Routes are indicative** | Never presented as guaranteed safe |
+| 🔒 **Privacy** | PIN-protected dashboard, secret tracking tokens, rate limiting |
 
 ---
 
 ## 🧱 Tech Stack
 
 | Layer | Technology |
-|---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts |
-| Maps | Leaflet + OpenStreetMap, OSRM routing |
-| Backend | FastAPI (Python), SQLite |
-| AI | Groq API (Llama 3.3 70B, Whisper), rule-based fallback |
-| App | Progressive Web App (manifest + service worker) |
-| Deploy | Docker (Render, Railway, Fly.io or any VPS) |
+|:--|:--|
+| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS · Framer Motion · Recharts |
+| **Maps** | Leaflet · OpenStreetMap · OSRM routing |
+| **Backend** | FastAPI (Python) · SQLite |
+| **AI** | Groq API (Llama 3.3 70B, Whisper) · rule-based fallback |
+| **App** | Progressive Web App (manifest + service worker, offline shell) |
+| **Deploy** | Docker (Render, Railway, Fly.io or any VPS) |
 
 ---
 
@@ -139,44 +165,51 @@ uvicorn app.main:app --port 8000
 Open **http://localhost:8000**. The built app is already in `frontend/dist`.
 To rebuild the frontend: `cd frontend && npm install && npm run build`.
 
-> If `RESQ_ADMIN_PIN` is not set, a random reviewer PIN is printed in the server log.
+> 💡 If `RESQ_ADMIN_PIN` is not set, a random reviewer PIN is printed in the server log.
 
 ## ☁️ Deploy (so people can install it)
 
-1. Push this repo to GitHub.
-2. Create a **Docker** web service (for example on Render) from the repo.
-3. Set `RESQ_ADMIN_PIN` (required) and `GROQ_API_KEY` (optional).
-4. Attach a persistent disk at `/data` so reports survive restarts.
-5. Open the https link on a phone and tap **Install app** (iPhone: Safari → Share → Add to Home Screen).
+1. Push this repo to GitHub
+2. Create a **Docker** web service (for example on Render) from the repo
+3. Set `RESQ_ADMIN_PIN` (required) and `GROQ_API_KEY` (optional)
+4. Attach a persistent disk at `/data` so reports survive restarts
+5. Open the https link on a phone and tap **Install app**
+   (iPhone: Safari → Share → Add to Home Screen)
 
 ---
 
 ## 🎬 Demo Flow
 
-1. Open the app and report: *"Bus aur truck ki tekkar G.T. Road Gujranwala par, kai log zakhmi hain"*
-2. See the AI classification, priority, nearby services, route and safety guidance
-3. Open the tracking page. It shows "Report received"
-4. In another tab open **Responders**, log in, open the incident, assign **Rescue 1122 Gujranwala**, add an officer name and ETA, set status **On the way**
-5. The reporter's tracking page updates live with who is responding
+| Step | What happens |
+|:-:|:--|
+| **1** | Open the app and report: *"Bus aur truck ki tekkar G.T. Road Gujranwala par, kai log zakhmi hain"* |
+| **2** | See the AI classification, priority, nearby services, route and safety guidance |
+| **3** | Open the tracking page. It shows **"Report received"** |
+| **4** | In another tab open **Responders**, log in, open the incident, assign **Rescue 1122 Gujranwala**, add an officer name and ETA, set status **On the way** |
+| **5** | The reporter's tracking page updates **live** with who is responding 🎉 |
 
 ---
 
 ## ⚠️ Limitations
 
-- Hackathon prototype, **not an official dispatch system**. In danger, call **1122**.
-- Integration with real dispatch systems needs agreements and APIs from those services.
-- Service locations are approximate; add verified phone numbers in `backend/data/services.json`.
-- All reviewers currently share one PIN (per-user accounts are a planned improvement).
+- Hackathon prototype, **not an official dispatch system**. In danger, call **1122**
+- Connecting to real dispatch systems needs agreements and APIs from those services
+- Service locations are approximate. Add verified phone numbers in `backend/data/services.json`
+- All reviewers currently share one PIN. Per-user accounts are a planned improvement
 
 ## 🔭 Future Work
 
-Per-responder accounts, push notifications, official dispatch integration, hospital capacity data, more cities and
-languages (Punjabi, Sindhi, Pashto), live traffic and flood-aware routing.
+Per-responder accounts · push notifications · official dispatch integration · hospital capacity data ·
+Punjabi, Sindhi and Pashto support · live traffic and flood-aware routing
 
 ---
 
 <div align="center">
 
-Built with ❤️ by Team **ResQ AI** · PakAngel's GenAI & Agentic AI Training, Cohort 12
+### **Built by Team ResQ AI** 💙
+
+**👑 Amna (Team Lead)** · Hasseb Ahmad · Mehdi · Malaika Shafiq · Saira Shafiq · Tayyaba Akbar
+
+*PakAngel's Generative & Agentic AI Training — Cohort 12 · Midterm — Hackathon 1*
 
 </div>
