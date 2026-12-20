@@ -167,6 +167,16 @@ To rebuild the frontend: `cd frontend && npm install && npm run build`.
 
 > 💡 If `RESQ_ADMIN_PIN` is not set, a random reviewer PIN is printed in the server log.
 
+## 🗄️ Permanent storage (important for cloud hosting)
+
+Free hosts reset their disk on restart, which deletes SQLite data. Use a free Postgres database instead:
+
+1. Create a free project at **neon.tech** (or supabase.com) and copy the connection string.
+2. Set it as the secret **`DATABASE_URL`** on your host.
+3. Restart. `/api/health` now shows `"db": "postgres"` and reports survive restarts and refreshes.
+
+Without `DATABASE_URL` the app uses a local SQLite file (fine for your own laptop).
+
 ## ☁️ Deploy (so people can install it)
 
 1. Push this repo to GitHub

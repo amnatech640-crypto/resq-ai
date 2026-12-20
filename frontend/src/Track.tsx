@@ -3,6 +3,7 @@ import { Phone, Building2, UserRound, Clock, Share2, Navigation, ChevronLeft, Sh
 import { api, CatChip, STATUS_TEXT, savedReports, trackLink, mapsLink, timeAgo, type SavedReport } from "./lib";
 import MapView from "./MapView";
 import { Section } from "./ResultView";
+import EditReport from "./EditReport";
 
 const STEPS = ["Received", "Assigned", "On the way", "On scene", "Resolved"];
 
@@ -34,6 +35,7 @@ export function TrackPage({ id, token }: { id: string; token: string }) {
   const [err, setErr] = useState("");
   const [lang, setLang] = useState<"en" | "ur">("en");
   const [copied, setCopied] = useState(false);
+  const [rev, setRev] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -41,7 +43,7 @@ export function TrackPage({ id, token }: { id: string; token: string }) {
     load();
     const t = setInterval(load, 8000);
     return () => { alive = false; clearInterval(t); };
-  }, [id, token]);
+  }, [id, token, rev]);
 
   async function share() {
     const url = trackLink(id, token);
@@ -128,6 +130,15 @@ export function TrackPage({ id, token }: { id: string; token: string }) {
           ))}
         </ol>
       </Section>
+
+      {!["Resolved", "False Alarm"].includes(d.status) && (
+        <Section icon={ListChecks} title="Update your report">
+          <EditReport onSubmit={async (body) => {
+            await api(`/track/${id}/update?t=${encodeURIComponent(token)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+            setRev((r) => r + 1);
+          }} />
+        </Section>
+      )}
 
       {steps && (
         <Section icon={ShieldCheck} title="While you wait" right={

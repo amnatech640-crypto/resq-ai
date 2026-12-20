@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Activity, Siren, ClipboardCheck, CheckCheck, X, Lock, Search, LogOut, Phone, Building2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart, Area, CartesianGrid } from "recharts";
+import EditReport from "./EditReport";
 import { api, adminApi, getPin, setPin, CATS, PRI, STATUSES, CatChip, PriorityBadge, timeAgo } from "./lib";
 import MapView from "./MapView";
 import ResultView from "./ResultView";
@@ -37,6 +38,7 @@ export default function Dashboard() {
   const [pinIn, setPinIn] = useState("");
   const [loginErr, setLoginErr] = useState("");
   const [services, setServices] = useState<any[]>([]);
+  const [health, setHealth] = useState<any>(null);
   const [svc, setSvc] = useState("");
   const [handler, setHandler] = useState("");
   const [eta, setEta] = useState("");
@@ -47,7 +49,7 @@ export default function Dashboard() {
     try { await adminApi("/auth/check"); setAuthed(true); setPinIn(""); } catch (e: any) { setPin(""); setLoginErr(e.message); }
   }
   useEffect(() => { if (getPin()) adminApi("/auth/check").then(() => setAuthed(true)).catch(() => { setPin(""); setAuthed(false); }); }, []);
-  useEffect(() => { api("/services").then(setServices).catch(() => {}); }, []);
+  useEffect(() => { api("/services").then(setServices).catch(() => {}); api("/health").then(setHealth).catch(() => {}); }, []);
 
   const load = async () => {
     try {
@@ -108,6 +110,9 @@ export default function Dashboard() {
           <span className="inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Live · auto-refresh 8s</span>
           <button onClick={logout} className="inline-flex items-center gap-1.5 rounded-full bg-ink-700 px-3 py-1 text-xs text-slate-300 hover:bg-ink-600"><LogOut size={12} /> Log out</button>
         </div>
+        {health?.db === "sqlite" && !["localhost", "127.0.0.1"].includes(location.hostname) && (
+          <p className="w-full rounded-xl bg-amber-400/10 px-4 py-2 text-xs text-amber-200">Reports are stored in temporary server storage and can disappear when the server restarts. Set DATABASE_URL (free Postgres) for permanent storage.</p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -225,6 +230,13 @@ export default function Dashboard() {
                       </div>
                       <p className="text-[11px] text-slate-500">The reporter sees the status, assigned service, name and ETA on their tracking page. Assigning here does not contact the service. Call or radio them yourself.</p>
                     </div>
+                    <details className="mt-3 rounded-xl bg-ink-800 p-3">
+                      <summary className="cursor-pointer text-xs font-semibold text-slate-300">Edit report: add details or fix location</summary>
+                      <div className="mt-3"><EditReport title="Reviewer update" onSubmit={async (body) => {
+                        const d = await adminApi(`/incidents/${sel}/update`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+                        setDetail(d); load();
+                      }} /></div>
+                    </details>
                     {detail.reporter_phone && (
                       <a href={`tel:${detail.reporter_phone}`} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-400/10 px-3 py-2 text-xs font-medium text-emerald-300"><Phone size={13} /> Call reporter: {detail.reporter_phone}</a>
                     )}

@@ -1,10 +1,17 @@
+"""Storage layer. SQLite by default (local), PostgreSQL when DATABASE_URL is set (permanent, for cloud hosting)."""
 import json
 import os
 import secrets
 import sqlite3
 from datetime import datetime, timezone
 
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+PG = DATABASE_URL.startswith(("postgres://", "postgresql://"))
 DB_PATH = os.getenv("RESQ_DB", os.path.join(os.path.dirname(__file__), "..", "resq.db"))
+
+if PG:
+    import psycopg
+    from psycopg.rows import dict_row
 
 NEW_COLS = {
     "reporter_phone": "TEXT",
@@ -16,40 +23,72 @@ NEW_COLS = {
 }
 
 
-def conn():
-    c = sqlite3.connect(DB_PATH)
-    c.row_factory = sqlite3.Row
-    return c
+def backend_name() -> str:
+    return "postgres" if PG else "sqlite"
+
+
+class _Conn:
+    """Small wrapper so the rest of the code can use `?` placeholders and dict-like rows on both databases."""
+
+    def __init__(self):
+        if PG:
+            self.c = psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=10)
+        else:
+            self.c = sqlite3.connect(DB_PATH)
+            self.c.row_factory = sqlite3.Row
+
+    def execute(self, sql: str, params=()):
+        if PG:
+            sql = sql.replace("?", "%s")
+        return self.c.execute(sql, params)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            if exc_type:
+                self.c.rollback()
+            else:
+                self.c.commit()
+        finally:
+            self.c.close()
+        return False
+
+
+def conn() -> _Conn:
+    return _Conn()
 
 
 def init():
+    real = "DOUBLE PRECISION" if PG else "REAL"
+    serial = "SERIAL PRIMARY KEY" if PG else "INTEGER PRIMARY KEY AUTOINCREMENT"
     with conn() as c:
-        c.execute("""CREATE TABLE IF NOT EXISTS incidents (
+        c.execute(f"""CREATE TABLE IF NOT EXISTS incidents (
             id TEXT PRIMARY KEY,
             category TEXT, original_report TEXT, language TEXT,
-            description TEXT, location_name TEXT, lat REAL, lng REAL,
+            description TEXT, location_name TEXT, lat {real}, lng {real},
             priority TEXT, status TEXT, result_json TEXT,
             created_at TEXT, updated_at TEXT)""")
-        c.execute("""CREATE TABLE IF NOT EXISTS audit (
-            id INTEGER PRIMARY KEY AUTOINCREMENT, incident_id TEXT, event TEXT, at TEXT,
+        c.execute(f"""CREATE TABLE IF NOT EXISTS audit (
+            id {serial}, incident_id TEXT, event TEXT, at TEXT,
             public INTEGER DEFAULT 0)""")
-        have = {r["name"] for r in c.execute("PRAGMA table_info(incidents)")}
-        for col, typ in NEW_COLS.items():
-            if col not in have:
-                c.execute(f"ALTER TABLE incidents ADD COLUMN {col} {typ}")
-        have_a = {r["name"] for r in c.execute("PRAGMA table_info(audit)")}
-        if "public" not in have_a:
-            c.execute("ALTER TABLE audit ADD COLUMN public INTEGER DEFAULT 0")
+        if PG:
+            for col, typ in NEW_COLS.items():
+                c.execute(f"ALTER TABLE incidents ADD COLUMN IF NOT EXISTS {col} {typ}")
+            c.execute("ALTER TABLE audit ADD COLUMN IF NOT EXISTS public INTEGER DEFAULT 0")
+        else:
+            have = {r["name"] for r in c.execute("PRAGMA table_info(incidents)")}
+            for col, typ in NEW_COLS.items():
+                if col not in have:
+                    c.execute(f"ALTER TABLE incidents ADD COLUMN {col} {typ}")
+            have_a = {r["name"] for r in c.execute("PRAGMA table_info(audit)")}
+            if "public" not in have_a:
+                c.execute("ALTER TABLE audit ADD COLUMN public INTEGER DEFAULT 0")
 
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
-def next_id() -> str:
-    with conn() as c:
-        n = c.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
-    return f"INC-{1001 + n}"
 
 
 def log(c, iid: str, event: str, public: bool = False):
@@ -58,19 +97,34 @@ def log(c, iid: str, event: str, public: bool = False):
 
 
 def save(inc: dict):
+    """Insert a new incident and assign its id (INC-1001, INC-1002...). Retries if two reports collide."""
     token = secrets.token_urlsafe(8)
     inc["track_token"] = token
     with conn() as c:
-        c.execute("""INSERT INTO incidents
-            (id,category,original_report,language,description,location_name,lat,lng,priority,status,
-             result_json,created_at,updated_at,reporter_phone,track_token)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                  (inc["id"], inc["category"], inc["original_report"], inc["language"], inc["description"],
-                   inc["location_name"], inc["lat"], inc["lng"], inc["priority"], inc["status"],
-                   json.dumps(inc["result"], ensure_ascii=False), inc["created_at"], inc["updated_at"],
-                   inc.get("reporter_phone"), token))
-        log(c, inc["id"], f"created as {inc['priority']} / {inc['category']}")
-        log(c, inc["id"], "Report received", public=True)
+        n = c.execute("SELECT COUNT(*) AS n FROM incidents").fetchone()["n"]
+    last_err = None
+    for attempt in range(8):
+        iid = f"INC-{1001 + n + attempt}"
+        try:
+            with conn() as c:
+                c.execute("""INSERT INTO incidents
+                    (id,category,original_report,language,description,location_name,lat,lng,priority,status,
+                     result_json,created_at,updated_at,reporter_phone,track_token)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                          (iid, inc["category"], inc["original_report"], inc["language"], inc["description"],
+                           inc["location_name"], inc["lat"], inc["lng"], inc["priority"], inc["status"],
+                           json.dumps({**inc["result"], "id": iid}, ensure_ascii=False), inc["created_at"],
+                           inc["updated_at"], inc.get("reporter_phone"), token))
+                log(c, iid, f"created as {inc['priority']} / {inc['category']}")
+                log(c, iid, "Report received", public=True)
+            inc["id"] = iid
+            return iid
+        except Exception as e:  # noqa: BLE001  (duplicate id from a concurrent report: try the next number)
+            last_err = e
+            if "unique" in str(e).lower() or "duplicate" in str(e).lower() or "constraint" in str(e).lower():
+                continue
+            raise
+    raise last_err
 
 
 def row_to_dict(r, full=False):
@@ -102,10 +156,24 @@ def get(iid: str):
     return d
 
 
+def token_ok(iid: str, token: str) -> bool:
+    if not token:
+        return False
+    with conn() as c:
+        row = c.execute("SELECT track_token FROM incidents WHERE id=?", (iid,)).fetchone()
+    return bool(row and row["track_token"] and secrets.compare_digest(row["track_token"].encode(), token.encode()))
+
+
 def timeline(iid: str):
     with conn() as c:
         return [dict(a) for a in c.execute(
             "SELECT event, at FROM audit WHERE incident_id=? AND public=1 ORDER BY id DESC", (iid,)).fetchall()]
+
+
+def has_human_priority(iid: str) -> bool:
+    with conn() as c:
+        row = c.execute("SELECT 1 AS x FROM audit WHERE incident_id=? AND event LIKE ?", (iid, "%human override%")).fetchone()
+    return bool(row)
 
 
 def update(iid: str, changes: dict, service_name: str | None = None):
@@ -136,6 +204,18 @@ def update(iid: str, changes: dict, service_name: str | None = None):
             c.execute(f"UPDATE incidents SET {', '.join(sets)} WHERE id=?", (*vals, iid))
 
 
+def replace_analysis(iid: str, f: dict, public_event: str, internal_event: str):
+    """Store a re-analysed report (details added or location corrected). Status and assignment stay as they are."""
+    with conn() as c:
+        c.execute("""UPDATE incidents SET category=?, original_report=?, language=?, description=?, location_name=?,
+                     lat=?, lng=?, priority=?, result_json=?, updated_at=? WHERE id=?""",
+                  (f["category"], f["original_report"], f["language"], f["description"], f["location_name"],
+                   f["lat"], f["lng"], f["priority"], json.dumps({**f["result"], "id": iid}, ensure_ascii=False),
+                   now(), iid))
+        log(c, iid, internal_event)
+        log(c, iid, public_event, public=True)
+
+
 def count() -> int:
     with conn() as c:
-        return c.execute("SELECT COUNT(*) FROM incidents").fetchone()[0]
+        return c.execute("SELECT COUNT(*) AS n FROM incidents").fetchone()["n"]

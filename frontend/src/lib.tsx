@@ -6,8 +6,10 @@ export async function api<T = any>(path: string, init?: RequestInit): Promise<T>
   const r = await fetch(API + path, init);
   if (!r.ok) {
     let msg = r.statusText;
-    try { msg = (await r.json()).detail || msg; } catch {}
-    throw new Error(msg);
+    try { const d = (await r.json()).detail; msg = typeof d === "string" ? d : d?.message || msg; } catch {}
+    const e: any = new Error(msg);
+    e.status = r.status;
+    throw e;
   }
   return r.json();
 }

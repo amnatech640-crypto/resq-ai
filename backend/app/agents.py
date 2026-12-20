@@ -153,15 +153,67 @@ def priority_agent(report: str, detection: dict, location: dict) -> dict:
 
 
 # ---------------------------------------------------------------- agent 3
+PK_BOUNDS = (23.4, 37.3, 60.8, 77.9)  # lat_min, lat_max, lng_min, lng_max (Pakistan, with margin)
+
+
+def in_pakistan(lat: float, lng: float) -> bool:
+    return PK_BOUNDS[0] <= lat <= PK_BOUNDS[1] and PK_BOUNDS[2] <= lng <= PK_BOUNDS[3]
+
+
+def _name_in(text: str, n: str) -> bool:
+    """Latin place names must match whole words (so 'f7' is not found inside other words)."""
+    if n.isascii():
+        return re.search(r"(?<![a-z0-9])" + re.escape(n) + r"(?![a-z0-9])", text) is not None
+    return n in text
+
+
+_geo_cache: dict = {}
+
+
+def geocode(q: str, limit: int = 5) -> list[dict]:
+    """Search places in Pakistan (OpenStreetMap Nominatim)."""
+    q = (q or "").strip()
+    if len(q) < 3:
+        return []
+    key = (q.lower(), limit)
+    if key in _geo_cache:
+        return _geo_cache[key]
+    try:
+        r = httpx.get("https://nominatim.openstreetmap.org/search",
+                      params={"q": q, "format": "jsonv2", "limit": limit, "countrycodes": "pk", "accept-language": "en"},
+                      headers={"User-Agent": "resq-ai-hackathon/2.0"}, timeout=6)
+        out = [{"name": x.get("display_name", q), "lat": float(x["lat"]), "lng": float(x["lon"])} for x in r.json()]
+    except Exception:  # noqa: BLE001
+        return []
+    if len(_geo_cache) > 500:
+        _geo_cache.clear()
+    _geo_cache[key] = out
+    return out
+
+
+def reverse_geocode(lat: float, lng: float) -> str | None:
+    try:
+        r = httpx.get("https://nominatim.openstreetmap.org/reverse",
+                      params={"lat": lat, "lon": lng, "format": "jsonv2", "zoom": 17, "accept-language": "en"},
+                      headers={"User-Agent": "resq-ai-hackathon/2.0"}, timeout=6)
+        return r.json().get("display_name")
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def location_agent(report: str, user_location: str | None, coords: tuple[float, float] | None) -> dict:
+    """Resolve where the emergency is. Never invents a place: if nothing can be confirmed it says so."""
     if coords:
-        return {"resolved": True, "name": user_location or "GPS location", "lat": coords[0], "lng": coords[1],
+        if not in_pakistan(*coords):
+            return {"resolved": False, "name": user_location, "lat": None, "lng": None,
+                    "source": "outside service area", "ambiguous": False, "error": "outside_pakistan"}
+        return {"resolved": True, "name": user_location or "Pinned location", "lat": coords[0], "lng": coords[1],
                 "source": "user-confirmed coordinates", "ambiguous": False}
     text = f"{user_location or ''} {report}".lower()
     found = []
     for p in SERVICES["places"]:
         for n in p["names"]:
-            if n in text:
+            if _name_in(text, n):
                 found.append((len(n), n, p))
                 break
     if found:
@@ -169,20 +221,13 @@ def location_agent(report: str, user_location: str | None, coords: tuple[float, 
         _, name, p = found[0]
         specific = [f for f in found if f[0] == found[0][0]]
         return {"resolved": True, "name": name.title() if name.isascii() else name, "lat": p["lat"], "lng": p["lng"],
-                "source": "gazetteer match", "ambiguous": len(specific) > 1 and len(found) > 3,
+                "source": "area match (approximate)", "ambiguous": len(specific) > 1 and len(found) > 3,
                 "all_matches": [f[1] for f in found][:4]}
-    # Nominatim lookup for user-supplied text
     if user_location:
-        try:
-            r = httpx.get("https://nominatim.openstreetmap.org/search",
-                          params={"q": f"{user_location}, Pakistan", "format": "json", "limit": 1},
-                          headers={"User-Agent": "resq-prototype/1.0"}, timeout=4)
-            js = r.json()
-            if js:
-                return {"resolved": True, "name": user_location, "lat": float(js[0]["lat"]),
-                        "lng": float(js[0]["lon"]), "source": "OpenStreetMap Nominatim", "ambiguous": False}
-        except Exception:  # noqa: BLE001
-            pass
+        hits = geocode(user_location, 1)
+        if hits and in_pakistan(hits[0]["lat"], hits[0]["lng"]):
+            return {"resolved": True, "name": user_location, "lat": hits[0]["lat"], "lng": hits[0]["lng"],
+                    "source": "OpenStreetMap search", "ambiguous": False}
     return {"resolved": False, "name": user_location or None, "lat": None, "lng": None,
             "source": "none", "ambiguous": False}
 

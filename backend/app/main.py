@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import agents, db
-from .orchestrator import process_report
+from .orchestrator import LocationRequired, process_report, update_report
 
 app = FastAPI(title="ResQ AI", version="2.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -67,6 +67,13 @@ class ReportIn(BaseModel):
     phone: str | None = None
 
 
+class MoreIn(BaseModel):
+    add_text: str | None = None
+    location: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+
+
 class UpdateIn(BaseModel):
     status: str | None = None
     priority: str | None = None
@@ -78,7 +85,32 @@ class UpdateIn(BaseModel):
 # ------------------------------------------------------------------ public endpoints
 @app.get("/api/health")
 def health():
-    return {"ok": True, "ai_engine": "groq" if os.getenv("GROQ_API_KEY") else "rule-based"}
+    return {"ok": True, "ai_engine": "groq" if os.getenv("GROQ_API_KEY") else "rule-based",
+            "transcribe": bool(os.getenv("GROQ_API_KEY")), "db": db.backend_name()}
+
+
+def _coords(lat, lng):
+    if lat is None and lng is None:
+        return None
+    if lat is None or lng is None or not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        raise HTTPException(400, "Invalid coordinates")
+    return (lat, lng)
+
+
+def _loc_error(e: LocationRequired):
+    return HTTPException(422, detail={"code": "location_required", "message": str(e)})
+
+
+@app.get("/api/geocode")
+def geocode(q: str, request: Request):
+    rate_limit("geo:" + client_ip(request), 40, 60)
+    return agents.geocode(q[:120])
+
+
+@app.get("/api/reverse")
+def reverse(lat: float, lng: float, request: Request):
+    rate_limit("rev:" + client_ip(request), 40, 60)
+    return {"name": agents.reverse_geocode(lat, lng)}
 
 
 @app.post("/api/report")
@@ -91,24 +123,40 @@ def create_report(body: ReportIn, request: Request):
         phone = body.phone.strip()
         if not re.fullmatch(r"[0-9+\-\s()]{7,20}", phone):
             raise HTTPException(400, "Phone number looks invalid")
-    coords = (body.lat, body.lng) if body.lat is not None and body.lng is not None else None
+    coords = _coords(body.lat, body.lng)
     try:
         return process_report(body.report, body.category, body.location, coords, body.source, phone)
+    except LocationRequired as e:
+        raise _loc_error(e)
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+@app.post("/api/track/{iid}/update")
+def reporter_update(iid: str, body: MoreIn, request: Request, t: str = ""):
+    """Reporter adds details or corrects the location of their own report (needs the private tracking token)."""
+    rate_limit("upd:" + client_ip(request), 20, 600)
+    if not db.token_ok(iid, t):
+        raise HTTPException(404, "Report not found")
+    cur = db.get(iid)
+    if cur["status"] in ("Resolved", "False Alarm"):
+        raise HTTPException(400, "This report is closed and can no longer be changed.")
+    try:
+        update_report(iid, (body.add_text or "")[:3000], body.location, _coords(body.lat, body.lng), "reporter")
+    except LocationRequired as e:
+        raise _loc_error(e)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
 
 
 @app.get("/api/track/{iid}")
 def track(iid: str, t: str = "", request: Request = None):
     """Reporter-facing status. Needs the private tracking token that was returned with the report."""
     rate_limit("track:" + client_ip(request), 120, 600)
+    if not db.token_ok(iid, t):
+        raise HTTPException(404, "Report not found")
     d = db.get(iid)
-    if not d or not t:
-        raise HTTPException(404, "Report not found")
-    with db.conn() as c:
-        row = c.execute("SELECT track_token FROM incidents WHERE id=?", (iid,)).fetchone()
-    if not row or not secrets.compare_digest((row["track_token"] or "").encode(), t.encode()):
-        raise HTTPException(404, "Report not found")
     svc = SERVICE_BY_ID.get(d.get("assigned_service_id") or "")
     return {
         "id": d["id"], "status": d["status"], "category": d["category"],
@@ -163,6 +211,21 @@ def incident(iid: str):
     d = db.get(iid)
     if not d:
         raise HTTPException(404, "Not found")
+    d.pop("track_token", None)
+    return d
+
+
+@app.post("/api/incidents/{iid}/update", dependencies=[Depends(require_pin)])
+def reviewer_update(iid: str, body: MoreIn):
+    if not db.get(iid):
+        raise HTTPException(404, "Not found")
+    try:
+        update_report(iid, (body.add_text or "")[:3000], body.location, _coords(body.lat, body.lng), "reviewer")
+    except LocationRequired as e:
+        raise _loc_error(e)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    d = db.get(iid)
     d.pop("track_token", None)
     return d
 
